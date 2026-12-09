@@ -10,7 +10,9 @@ use App\Models\Post;
 use App\Models\PostSyndication;
 use App\Models\Profile;
 use App\Models\User;
+use App\Services\SiteHealth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
@@ -21,14 +23,37 @@ beforeEach(function () {
     Queue::fake();
     RateLimiter::clear('mcp:notify-owner');
     config(['queue.default' => 'database']);
+    $this->logDirectory = sys_get_temp_dir().'/site-health-'.uniqid();
+    File::ensureDirectoryExists($this->logDirectory);
+    $this->app->instance(SiteHealth::class, new SiteHealth($this->logDirectory));
     $this->server = PortfolioServer::actingAs(User::factory()->create());
+});
+
+afterEach(function () {
+    File::deleteDirectory($this->logDirectory);
 });
 
 test('get-health reports ok when nothing is wrong', function () {
     $this->server->tool(GetHealthTool::class)
         ->assertOk()
         ->assertSee('ok')
-        ->assertDontSee('critical');
+        ->assertDontSee('critical')
+        ->assertDontSee('warning');
+});
+
+test('get-health lists recent log errors, not older ones', function () {
+    $this->travelTo(now()->setDateTime(2026, 12, 9, 10, 0));
+    File::put($this->logDirectory.'/laravel.log', implode("\n", [
+        '[2026-12-07 09:00:00] production.ERROR: Erreur trop ancienne',
+        '[2026-12-09 09:30:00] production.INFO: Tout va bien',
+        '[2026-12-09 09:45:00] production.ERROR: Connexion SMTP refusée',
+    ])."\n");
+
+    $this->server->tool(GetHealthTool::class)
+        ->assertOk()
+        ->assertSee('Connexion SMTP refusée')
+        ->assertDontSee('Erreur trop ancienne')
+        ->assertDontSee('Tout va bien');
 });
 
 test('get-health flags failed jobs, a stalled queue and failed syndications', function () {

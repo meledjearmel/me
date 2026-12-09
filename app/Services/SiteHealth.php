@@ -21,6 +21,11 @@ class SiteHealth
     private const LOG_TAIL_BYTES = 262144;
 
     /**
+     * @param  string|null  $logDirectory  Dossier des journaux (storage/logs par défaut).
+     */
+    public function __construct(private ?string $logDirectory = null) {}
+
+    /**
      * @return array{
      *     status: 'ok'|'warning'|'critical',
      *     checked_at: string,
@@ -139,7 +144,7 @@ class SiteHealth
      */
     private function logErrors(): array
     {
-        $files = File::glob(storage_path('logs/*.log')) ?: [];
+        $files = File::glob(($this->logDirectory ?? storage_path('logs')).'/*.log') ?: [];
 
         if ($files === []) {
             return [];
