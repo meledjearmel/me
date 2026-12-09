@@ -78,14 +78,14 @@ class SiteHealth
      */
     private function failedJobs(): array
     {
-        $recent = DB::table('failed_jobs')->latest('failed_at')->limit(5)->get()
+        $recent = array_values(DB::table('failed_jobs')->latest('failed_at')->limit(5)->get()
             ->map(fn (object $job): array => [
                 'id' => (int) $job->id,
                 'job' => (string) (json_decode($job->payload, true)['displayName'] ?? 'inconnue'),
                 'queue' => (string) $job->queue,
                 'error' => Str::limit(Str::before((string) $job->exception, "\n"), 300),
                 'failed_at' => (string) $job->failed_at,
-            ])->values()->all();
+            ])->all());
 
         return [
             'last_24h' => DB::table('failed_jobs')->where('failed_at', '>=', now()->subDay())->count(),
@@ -104,7 +104,7 @@ class SiteHealth
 
         $pending = DB::table('jobs')->whereNull('reserved_at')->count();
         $oldest = DB::table('jobs')->whereNull('reserved_at')->min('available_at');
-        $oldestMinutes = $oldest === null ? null : max(0, (int) floor((now()->timestamp - (int) $oldest) / 60));
+        $oldestMinutes = $oldest === null ? null : max(0, (int) floor((now()->getTimestamp() - (int) $oldest) / 60));
 
         return [
             'pending' => $pending,
@@ -122,13 +122,13 @@ class SiteHealth
 
         return [
             'failed' => (clone $failed)->count(),
-            'recent' => $failed->latest('updated_at')->limit(5)->get()
+            'recent' => array_values($failed->latest('updated_at')->limit(5)->get()
                 ->map(fn (PostSyndication $syndication): array => [
                     'post_id' => (int) $syndication->post_id,
                     'platform' => $syndication->platform->value,
                     'error' => $syndication->error === null ? null : Str::limit($syndication->error, 300),
                     'updated_at' => $syndication->updated_at?->toIso8601String(),
-                ])->values()->all(),
+                ])->all()),
         ];
     }
 
@@ -162,12 +162,11 @@ class SiteHealth
 
         $since = now()->subDay();
 
-        return collect($matches)
+        return array_values(collect($matches)
             ->filter(fn (array $match): bool => now()->parse($match[1])->greaterThanOrEqualTo($since))
             ->reverse()
             ->take(10)
             ->map(fn (array $match): array => ['at' => $match[1], 'message' => Str::limit(trim($match[2]), 300)])
-            ->values()
-            ->all();
+            ->all());
     }
 }
