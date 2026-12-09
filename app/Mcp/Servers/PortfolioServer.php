@@ -18,6 +18,7 @@ use App\Mcp\Tools\DraftQuoteTool;
 use App\Mcp\Tools\GetCatalogTool;
 use App\Mcp\Tools\GetContentTool;
 use App\Mcp\Tools\GetEstimatorTool;
+use App\Mcp\Tools\GetHealthTool;
 use App\Mcp\Tools\GetInboxTool;
 use App\Mcp\Tools\GetPostTool;
 use App\Mcp\Tools\GetProjectTool;
@@ -36,6 +37,7 @@ use App\Mcp\Tools\ListRevisionsTool;
 use App\Mcp\Tools\MarkHandledTool;
 use App\Mcp\Tools\ModerateCommentTool;
 use App\Mcp\Tools\ModerateTestimonialTool;
+use App\Mcp\Tools\NotifyOwnerTool;
 use App\Mcp\Tools\PrepareAppReleaseTool;
 use App\Mcp\Tools\PrepareSigningKeyBackupTool;
 use App\Mcp\Tools\ProposeRevisionTool;
@@ -90,10 +92,11 @@ Candidature : pour une offre d'emploi donnée par le développeur, lis-la (read-
 Proposition freelance (Upwork, Malt…) : rédiger et enregistrer sont deux choses distinctes. Pour rédiger, lis la méthode avec get-proposal-guide (ou suis le prompt write-proposal) et respecte-la à la lettre, sans ajouter de règle : le seul but est de décrocher un entretien, rien n'est inventé, ce qui manque est demandé. Rédiger n'enregistre rien. N'appelle save-proposal que si le développeur demande d'enregistrer une proposition (en brouillon, avec les réponses aux questions de l'offre s'il y en a) ; save-proposal avec un id enregistre la version finale et le statut (sent, viewed, interview, hired, declined). Le développeur envoie lui-même ses propositions, qui sont privées.
 Faire connaître un article : save-post-social-texts enregistre ses textes de partage (LinkedIn, X, Facebook, statut WhatsApp), que le développeur publie lui-même ; syndicate-post le republie sur dev.to ou Hashnode, mais seulement à sa demande explicite (c'est une publication réelle).
 Suivi du site : get-inbox liste ce qui attend une réponse (messages, demandes, rendez-vous, avis, commentaires), get-stats et get-weekly-report donnent les chiffres. decide-appointment (le visiteur reçoit un email), moderate-testimonial et moderate-comment (publication immédiate) agissent pour de vrai : seulement sur demande explicite, élément par élément ; mark-handled range ce dont le développeur dit s'être occupé, et enregistre qu'une demande est signée (avec le montant qu'il donne) ou perdue.
+Surveillance : get-health donne l'état du site (tâches en échec, file d'attente bloquée, republications ratées, erreurs du journal). notify-owner prévient le développeur sur son téléphone (et par email si urgent) : pour une panne, une demande importante ou un brouillon prêt à valider, une alerte groupée plutôt que plusieurs, et pas deux fois la même.
 Devis et factures : list-commercial-documents suit les devis, proformas et factures (émis, acceptés, à encaisser). draft-quote prépare un devis en brouillon depuis une demande, avec les lignes de son estimation ou celles que le développeur valide ; tu n'émets ni n'envoies jamais un document : il le fait lui-même depuis l'administration.
 Application mobile (APK Android, privée) : après flutter build apk --release, prepare-app-release enregistre la version de pubspec.yaml et renvoie une commande curl qui envoie l'APK ; list-app-releases donne le prochain build_number. publish-app-release la propose en mise à jour à l'app installée : seulement quand le développeur le demande.
 Clé de signature de l'app : prepare-signing-key-backup enregistre une sauvegarde déjà chiffrée sur le poste du développeur (phrase secrète qu'il saisit lui-même, jamais transmise au serveur) et renvoie une commande curl d'envoi ; get-signing-key-backup donne la sauvegarde courante et son adresse de téléchargement.
-N'invente rien : client, dates, chiffres ou taille d'équipe absents de la source restent vides. Ne cite ni secret ni donnée confidentielle d'un client. Rien n'est jamais publié ni modifié directement par toi : tu crées des brouillons (ou des éléments masqués, désactivés) et tu proposes des révisions ; le développeur valide toujours avant que le site change. Seules exceptions, à sa demande explicite et élément par élément : decide-appointment, moderate-testimonial, moderate-comment, mark-handled, syndicate-post et publish-app-release.
+N'invente rien : client, dates, chiffres ou taille d'équipe absents de la source restent vides. Ne cite ni secret ni donnée confidentielle d'un client. Rien n'est jamais publié ni modifié directement par toi : tu crées des brouillons (ou des éléments masqués, désactivés) et tu proposes des révisions ; le développeur valide toujours avant que le site change. Seules exceptions, à sa demande explicite et élément par élément : decide-appointment, moderate-testimonial, moderate-comment, mark-handled, syndicate-post et publish-app-release. notify-owner, qui ne fait que prévenir le développeur, s'utilise sans attendre sa demande.
 TEXT)]
 class PortfolioServer extends Server
 {
@@ -147,6 +150,8 @@ class PortfolioServer extends Server
         PublishAppReleaseTool::class,
         GetSigningKeyBackupTool::class,
         PrepareSigningKeyBackupTool::class,
+        GetHealthTool::class,
+        NotifyOwnerTool::class,
     ];
 
     protected array $prompts = [

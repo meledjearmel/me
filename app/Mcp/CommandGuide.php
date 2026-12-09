@@ -348,6 +348,16 @@ class CommandGuide
             'tips' => ['Rien n\'est envoyé au visiteur.', 'Pour une demande signée, donnez le montant et la devise : ils alimentent la valeur gagnée du tableau de bord.'],
             'example' => 'J\'ai répondu à Awa, range son message.',
         ],
+        'get-health' => [
+            'usage' => 'Vérifier l\'état du site : tâches en échec, file d\'attente bloquée, republications ratées, erreurs récentes du journal.',
+            'tips' => ['C\'est l\'outil de l\'agent de surveillance : statut ok, warning ou critical, avec les problèmes résumés.'],
+            'example' => 'Est-ce que le site va bien ?',
+        ],
+        'notify-owner' => [
+            'usage' => 'Envoyer une alerte sur votre téléphone, et par email si elle est urgente.',
+            'tips' => ['Les agents planifiés s\'en servent pour vous prévenir.', 'Limité à 20 alertes par heure.'],
+            'example' => 'Préviens-moi sur mon téléphone quand le brouillon est prêt.',
+        ],
         'list-commercial-documents' => [
             'usage' => 'Suivre les devis, proformas et factures : émis, acceptés, à encaisser.',
             'tips' => ['Filtrez par type (quote, proforma, invoice) ou par statut (issued : en attente de réponse ou de paiement).'],
@@ -443,6 +453,8 @@ class CommandGuide
         'moderate-testimonial' => 'Modérer un avis',
         'moderate-comment' => 'Modérer un commentaire',
         'mark-handled' => 'Ranger un message',
+        'get-health' => 'Santé du site',
+        'notify-owner' => 'M\'envoyer une alerte',
         'list-commercial-documents' => 'Suivre devis et factures',
         'draft-quote' => 'Préparer un devis',
         'list-app-releases' => 'Builds de l\'app mobile',

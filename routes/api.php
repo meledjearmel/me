@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\V1\EstimatorRateController;
 use App\Http\Controllers\Api\V1\EstimatorSettingsController;
 use App\Http\Controllers\Api\V1\ExperienceController;
 use App\Http\Controllers\Api\V1\GitHubController;
+use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\JobApplicationController;
 use App\Http\Controllers\Api\V1\JobApplicationCvController;
 use App\Http\Controllers\Api\V1\JobProfileController;
@@ -88,6 +89,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
         Route::get('dashboard', DashboardController::class)->name('dashboard');
+        Route::get('health', HealthController::class)->name('health');
         Route::get('weekly-report', [WeeklyReportController::class, 'show'])->name('weekly-report.show');
         Route::put('weekly-report', [WeeklyReportController::class, 'update'])->name('weekly-report.update');
         Route::post('weekly-report/send', [WeeklyReportController::class, 'send'])->middleware('throttle:5,1')->name('weekly-report.send');
