@@ -25,6 +25,7 @@ import {
     FileText,
     Send,
     CalendarCheck,
+    Megaphone,
     Share2,
     BadgeDollarSign,
     IdCard,
@@ -65,6 +66,7 @@ import { index as servicesIndex } from '@/routes/admin/services';
 import { index as jobApplicationsIndex } from '@/routes/admin/job-applications';
 import { index as proposalsIndex } from '@/routes/admin/proposals';
 import { show as weeklyReportShow } from '@/routes/admin/weekly-report';
+import { index as socialIndex } from '@/routes/admin/social';
 import { edit as syndicationEdit } from '@/routes/admin/syndication';
 import { index as estimatorOptionsIndex } from '@/routes/admin/estimator-options';
 import { index as estimatorRatesIndex } from '@/routes/admin/estimator-rates';
@@ -121,6 +123,7 @@ const blogNavItems: NavItem[] = [
     { title: 'Séries du blog', href: postSeriesIndex(), icon: ListOrdered },
     { title: 'Commentaires', href: postCommentsIndex(), icon: MessagesSquare },
     { title: 'Republication', href: syndicationEdit(), icon: Share2 },
+    { title: 'Réseaux sociaux', href: socialIndex(), icon: Megaphone },
 ];
 
 const portfolioNavItems: NavItem[] = [

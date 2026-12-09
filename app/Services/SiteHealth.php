@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\SocialPublicationStatus;
 use App\Models\PostSyndication;
+use App\Models\SiteSetting;
+use App\Models\SocialPublication;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -33,6 +36,7 @@ class SiteHealth
      *     failed_jobs: array{last_24h: int, recent: list<array{id: int, job: string, queue: string, error: string, failed_at: string}>},
      *     queue: array{pending: int, oldest_minutes: int|null, stalled: bool},
      *     syndications: array{failed: int, recent: list<array{post_id: int, platform: string, error: string|null, updated_at: string|null}>},
+     *     social: array{failed: int, drafts_to_review: int, linkedin_expires_in_days: int|null},
      *     log_errors: list<array{at: string, message: string}>
      * }
      */
@@ -57,6 +61,18 @@ class SiteHealth
             $problems[] = "{$syndications['failed']} republication(s) d'article en échec.";
         }
 
+        $social = $this->social();
+
+        if ($social['failed'] > 0) {
+            $problems[] = "{$social['failed']} publication(s) sur les réseaux en échec.";
+        }
+
+        if ($social['linkedin_expires_in_days'] !== null && $social['linkedin_expires_in_days'] <= 7) {
+            $problems[] = $social['linkedin_expires_in_days'] <= 0
+                ? 'La connexion LinkedIn a expiré : reconnectez-la dans Réseaux sociaux.'
+                : "La connexion LinkedIn expire dans {$social['linkedin_expires_in_days']} jour(s) : reconnectez-la dans Réseaux sociaux.";
+        }
+
         if ($logErrors !== []) {
             $problems[] = count($logErrors).' erreur(s) récente(s) dans le journal.';
         }
@@ -74,7 +90,22 @@ class SiteHealth
             'failed_jobs' => $failedJobs,
             'queue' => $queue,
             'syndications' => $syndications,
+            'social' => $social,
             'log_errors' => $logErrors,
+        ];
+    }
+
+    /**
+     * @return array{failed: int, drafts_to_review: int, linkedin_expires_in_days: int|null}
+     */
+    private function social(): array
+    {
+        $expiresAt = SiteSetting::current()->linkedin_token_expires_at;
+
+        return [
+            'failed' => SocialPublication::query()->where('status', SocialPublicationStatus::Failed)->count(),
+            'drafts_to_review' => SocialPublication::query()->where('status', SocialPublicationStatus::Draft)->count(),
+            'linkedin_expires_in_days' => $expiresAt === null ? null : (int) floor(now()->diffInDays($expiresAt, false)),
         ];
     }
 
