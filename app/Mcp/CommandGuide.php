@@ -358,6 +358,16 @@ class CommandGuide
             'tips' => ['Les agents planifiés s\'en servent pour vous prévenir.', 'Limité à 20 alertes par heure.'],
             'example' => 'Préviens-moi sur mon téléphone quand le brouillon est prêt.',
         ],
+        'list-social-posts' => [
+            'usage' => 'Voir la file de publications sur les réseaux et l\'état des comptes connectés.',
+            'tips' => ['Brouillons à valider, posts programmés, envoyés ou ratés, avec l\'erreur.'],
+            'example' => 'Qu\'est-ce qui part sur LinkedIn cette semaine ?',
+        ],
+        'schedule-social-post' => [
+            'usage' => 'Préparer un post LinkedIn, pour un article, un projet ou un sujet libre, à une date donnée.',
+            'tips' => ['Le post reste en brouillon : vous le validez dans Réseaux sociaux avant qu\'il parte.', 'Le lien vers le site est ajouté avec le suivi de la source.'],
+            'example' => 'Prépare un post LinkedIn pour mon dernier article, mardi à 9 h.',
+        ],
         'list-commercial-documents' => [
             'usage' => 'Suivre les devis, proformas et factures : émis, acceptés, à encaisser.',
             'tips' => ['Filtrez par type (quote, proforma, invoice) ou par statut (issued : en attente de réponse ou de paiement).'],
@@ -455,6 +465,8 @@ class CommandGuide
         'mark-handled' => 'Ranger un message',
         'get-health' => 'Santé du site',
         'notify-owner' => 'M\'envoyer une alerte',
+        'list-social-posts' => 'File des réseaux sociaux',
+        'schedule-social-post' => 'Préparer un post LinkedIn',
         'list-commercial-documents' => 'Suivre devis et factures',
         'draft-quote' => 'Préparer un devis',
         'list-app-releases' => 'Builds de l\'app mobile',
