@@ -47,6 +47,12 @@ return [
         'token' => env('GITHUB_TOKEN'),
     ],
 
+    'linkedin' => [
+        'client_id' => env('LINKEDIN_CLIENT_ID'),
+        'client_secret' => env('LINKEDIN_CLIENT_SECRET'),
+        'api_version' => env('LINKEDIN_API_VERSION', '202511'),
+    ],
+
     'maxmind' => [
         'account_id' => env('MAXMIND_ACCOUNT_ID'),
         'license_key' => env('MAXMIND_LICENSE_KEY'),

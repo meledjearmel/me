@@ -49,6 +49,7 @@ use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\V1\SigningKeyBackupController;
 use App\Http\Controllers\Api\V1\SiteSettingController;
 use App\Http\Controllers\Api\V1\SkillController;
+use App\Http\Controllers\Api\V1\SocialPublicationController;
 use App\Http\Controllers\Api\V1\SubscriberController;
 use App\Http\Controllers\Api\V1\TechnologyCategoryController;
 use App\Http\Controllers\Api\V1\TechnologyController;
@@ -90,6 +91,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         Route::get('dashboard', DashboardController::class)->name('dashboard');
         Route::get('health', HealthController::class)->name('health');
+        Route::get('social-publications/networks', [SocialPublicationController::class, 'networks'])->name('social-publications.networks');
+        Route::apiResource('social-publications', SocialPublicationController::class)->except('show');
         Route::get('weekly-report', [WeeklyReportController::class, 'show'])->name('weekly-report.show');
         Route::put('weekly-report', [WeeklyReportController::class, 'update'])->name('weekly-report.update');
         Route::post('weekly-report/send', [WeeklyReportController::class, 'send'])->middleware('throttle:5,1')->name('weekly-report.send');

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -89,6 +90,16 @@ class Post extends Model implements HasMedia
     public function series(): BelongsTo
     {
         return $this->belongsTo(PostSeries::class, 'post_series_id');
+    }
+
+    /**
+     * Ses annonces sur les réseaux (file de publications).
+     *
+     * @return MorphMany<SocialPublication, $this>
+     */
+    public function socialPublications(): MorphMany
+    {
+        return $this->morphMany(SocialPublication::class, 'publishable');
     }
 
     /**

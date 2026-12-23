@@ -22,6 +22,9 @@ Schedule::command('newsletter:send')->everyFifteenMinutes();
 // Republication des articles sur dev.to et Hashnode (plateformes en mode auto).
 Schedule::command('posts:syndicate')->everyFifteenMinutes();
 
+// File de publications sur les réseaux (annonces auto et posts programmés).
+Schedule::command('social:publish')->everyMinute()->withoutOverlapping();
+
 // Rapport de la semaine, par email, chaque lundi matin.
 Schedule::command('report:weekly')->weekly()->mondays()->at('07:00');
 

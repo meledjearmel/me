@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\PlacesNewAtEnd;
 use App\Enums\ProjectStatus;
+use App\Services\Social\SocialPublisher;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -136,5 +137,25 @@ class Project extends Model implements HasMedia
     public function distinctions(): MorphMany
     {
         return $this->morphMany(Distinction::class, 'distinguishable');
+    }
+
+    /**
+     * Ses annonces sur les réseaux (file de publications).
+     *
+     * @return MorphMany<SocialPublication, $this>
+     */
+    public function socialPublications(): MorphMany
+    {
+        return $this->morphMany(SocialPublication::class, 'publishable');
+    }
+
+    /** Un projet qui passe en publié est annoncé sur les réseaux en mode auto. */
+    protected static function booted(): void
+    {
+        static::saved(function (Project $project): void {
+            if ($project->status === ProjectStatus::Published && $project->wasChanged('status')) {
+                app(SocialPublisher::class)->queueForProject($project);
+            }
+        });
     }
 }

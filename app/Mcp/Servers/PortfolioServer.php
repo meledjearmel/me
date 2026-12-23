@@ -34,6 +34,7 @@ use App\Mcp\Tools\ListEstimateRequestsTool;
 use App\Mcp\Tools\ListJobApplicationsTool;
 use App\Mcp\Tools\ListProposalsTool;
 use App\Mcp\Tools\ListRevisionsTool;
+use App\Mcp\Tools\ListSocialPostsTool;
 use App\Mcp\Tools\MarkHandledTool;
 use App\Mcp\Tools\ModerateCommentTool;
 use App\Mcp\Tools\ModerateTestimonialTool;
@@ -55,6 +56,7 @@ use App\Mcp\Tools\SavePostTranslationTool;
 use App\Mcp\Tools\SaveProjectDraftTool;
 use App\Mcp\Tools\SaveProjectTranslationTool;
 use App\Mcp\Tools\SaveProposalTool;
+use App\Mcp\Tools\ScheduleSocialPostTool;
 use App\Mcp\Tools\SyndicatePostTool;
 use App\Mcp\Tools\UpdateProjectDraftTool;
 use Laravel\Mcp\Server;
@@ -90,7 +92,7 @@ Contenu déjà publié (ou page « Now ») : ne le modifie jamais directement. L
 Estimateur de projet : get-estimator lit la grille (heures de travail hors marge, facturation forfait ou à l'heure) et les réglages (taux horaire par devise, marge pour imprévus, heures par semaine). Pour tout configurer d'un coup (réglages et plusieurs éléments), utilise configure-estimator : donne une ref à chaque nouveau type de projet pour qu'une option le vise dans project_types (option réservée à ces types ; vide = pour tous) ; une option dont le coût grandit avec le projet (multilingue…) se chiffre en pourcentage (pricing « percent ») ; un service payé à chaque période (maintenance, hébergement, support) est une option « recurring » : heures par mois, et periods donne les périodes proposées avec leur remise (ex. {"monthly": 0, "yearly": 15}), hors total du projet. save-estimator-item ajoute un seul élément ou propose d'en corriger un. Les éléments créés restent masqués jusqu'à ce que le développeur les active ; changer les réglages, une grille tarifaire existante ou un élément existant devient une révision (avec summary) qu'il relit et applique : rien ne change avant ; chiffre des heures réalistes pour un développeur expérimenté, cohérentes avec le reste de la grille. Pour une demande reçue : list-estimate-requests, puis save-estimate-analysis ; l'objectif est d'éviter une sous-estimation (ce que les choix ne couvrent pas, points flous, questions à poser au client, heures marge comprise, « hourly » quand le périmètre est trop flou pour un forfait sûr).
 Candidature : pour une offre d'emploi donnée par le développeur, lis-la (read-web-page), regarde list-job-applications (pas de doublon pour la même entreprise), le portfolio (get-catalog, get-project), puis save-job-application : un mot d'accompagnement dans la langue de l'offre, appuyé sur des projets réels cités avec leur jeton de mention de get-catalog (jamais un identifiant seul dans le texte), et 2 à 4 projets du plus pertinent au moins pertinent. Pour un CV adapté à l'offre, relis la page avec list-job-applications (id) pour avoir cv_material, puis envoie cv_title, cv_summary, cv_experiences et cv_skill_ids : uniquement des réalisations et compétences existantes, choisies et ordonnées, jamais de nouvelle. La page reste en brouillon : le développeur la relit et la met en ligne.
 Proposition freelance (Upwork, Malt…) : rédiger et enregistrer sont deux choses distinctes. Pour rédiger, lis la méthode avec get-proposal-guide (ou suis le prompt write-proposal) et respecte-la à la lettre, sans ajouter de règle : le seul but est de décrocher un entretien, rien n'est inventé, ce qui manque est demandé. Rédiger n'enregistre rien. N'appelle save-proposal que si le développeur demande d'enregistrer une proposition (en brouillon, avec les réponses aux questions de l'offre s'il y en a) ; save-proposal avec un id enregistre la version finale et le statut (sent, viewed, interview, hired, declined). Le développeur envoie lui-même ses propositions, qui sont privées.
-Faire connaître un article : save-post-social-texts enregistre ses textes de partage (LinkedIn, X, Facebook, statut WhatsApp), que le développeur publie lui-même ; syndicate-post le republie sur dev.to ou Hashnode, mais seulement à sa demande explicite (c'est une publication réelle).
+Faire connaître un article : save-post-social-texts enregistre ses textes de partage (LinkedIn, X, Facebook, statut WhatsApp), que le développeur publie lui-même ; schedule-social-post propose un post (LinkedIn) dans la file de publications, en brouillon que le développeur valide avant l'envoi automatique, et list-social-posts montre la file (lis-la avant, pour ne pas annoncer deux fois) ; syndicate-post le republie sur dev.to ou Hashnode, mais seulement à sa demande explicite (c'est une publication réelle).
 Suivi du site : get-inbox liste ce qui attend une réponse (messages, demandes, rendez-vous, avis, commentaires), get-stats et get-weekly-report donnent les chiffres. decide-appointment (le visiteur reçoit un email), moderate-testimonial et moderate-comment (publication immédiate) agissent pour de vrai : seulement sur demande explicite, élément par élément ; mark-handled range ce dont le développeur dit s'être occupé, et enregistre qu'une demande est signée (avec le montant qu'il donne) ou perdue.
 Surveillance : get-health donne l'état du site (tâches en échec, file d'attente bloquée, republications ratées, erreurs du journal). notify-owner prévient le développeur sur son téléphone (et par email si urgent) : pour une panne, une demande importante ou un brouillon prêt à valider, une alerte groupée plutôt que plusieurs, et pas deux fois la même.
 Devis et factures : list-commercial-documents suit les devis, proformas et factures (émis, acceptés, à encaisser). draft-quote prépare un devis en brouillon depuis une demande, avec les lignes de son estimation ou celles que le développeur valide ; tu n'émets ni n'envoies jamais un document : il le fait lui-même depuis l'administration.
@@ -152,6 +154,8 @@ class PortfolioServer extends Server
         PrepareSigningKeyBackupTool::class,
         GetHealthTool::class,
         NotifyOwnerTool::class,
+        ListSocialPostsTool::class,
+        ScheduleSocialPostTool::class,
     ];
 
     protected array $prompts = [

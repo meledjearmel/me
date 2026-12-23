@@ -57,6 +57,13 @@ class SiteSetting extends Model
         'hashnode_locale',
         'hashnode_auto_since',
         'hashnode_publication_id',
+        'linkedin_access_token',
+        'linkedin_token_expires_at',
+        'linkedin_author_urn',
+        'linkedin_name',
+        'linkedin_auto',
+        'linkedin_auto_since',
+        'linkedin_locale',
         'billing_business_name',
         'billing_legal_form',
         'billing_address',
@@ -74,7 +81,7 @@ class SiteSetting extends Model
     ];
 
     /** Les clés d'API ne sortent jamais en clair (réponses, journaux, admin). @var list<string> */
-    protected $hidden = ['devto_api_key', 'hashnode_api_key'];
+    protected $hidden = ['devto_api_key', 'hashnode_api_key', 'linkedin_access_token'];
 
     /** @var array<string, string> */
     protected $casts = [
@@ -105,6 +112,10 @@ class SiteSetting extends Model
         'hashnode_mode' => SyndicationMode::class,
         'hashnode_api_key' => 'encrypted',
         'hashnode_auto_since' => 'datetime',
+        'linkedin_access_token' => 'encrypted',
+        'linkedin_token_expires_at' => 'datetime',
+        'linkedin_auto' => 'boolean',
+        'linkedin_auto_since' => 'datetime',
     ];
 
     /** Le mode de republication d'une plateforme (coupé sans clé, quel que soit le réglage). */
